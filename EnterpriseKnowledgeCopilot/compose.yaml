@@ -1,0 +1,38 @@
+
+services:
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: enterprise-knowledge-postgres
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: enterprise_knowledge_db
+      POSTGRES_USER: copilot_admin
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U copilot_admin -d enterprise_knowledge_db
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    networks:
+      - enterprise-network
+
+volumes:
+  postgres_data:
+
+networks:
+  enterprise-network:
+    driver: bridge

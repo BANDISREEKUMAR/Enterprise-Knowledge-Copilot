@@ -1,0 +1,95 @@
+spring:
+  application:
+    name: enterprise-knowledge-copilot
+
+  profiles:
+    default: dev
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 25MB
+      max-request-size: 27MB
+
+  ai:
+    model:
+      chat: google-genai
+      embedding:
+        text: google-genai
+
+    google:
+      genai:
+        chat:
+          options:
+            temperature: 0.3
+        embedding:
+          text:
+            model: gemini-embedding-001
+            task-type: RETRIEVAL_DOCUMENT
+            dimensions: 768
+
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 768
+        initialize-schema: false
+        schema-name: public
+        table-name: vector_store
+        max-document-batch-size: 1000
+
+server:
+  port: 8086
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+      expiration: 86400000
+
+  bootstrap:
+    admin:
+      email: ${APP_BOOTSTRAP_ADMIN_EMAIL:}
+      password: ${APP_BOOTSTRAP_ADMIN_PASSWORD:}
+      name: ${APP_BOOTSTRAP_ADMIN_NAME:Platform Administrator}
+#The bootstrap runs only when the configured email does not already exist.
+#Remove the bootstrap password from the environment after creating the administrator.
+  document-chunking:
+    chunk-size: 1200
+    chunk-overlap: 200
+    embedding-batch-size: 100
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+  endpoint:
+    health:
+      show-details: never
+
+  health:
+    db:
+      enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.miraclesoft.enterpriseknowledgecopilot: DEBUG
+    org.springframework.ai: INFO
+    org.flywaydb: INFO
